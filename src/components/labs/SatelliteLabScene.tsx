@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { UniverseInteractionRef } from '../../types/scene';
 import { damp, lerp } from '../../utils/smoothing';
@@ -125,115 +124,6 @@ function ExplodedSubPart({
   return (
     <group ref={ref} position={basePos}>
       {children}
-    </group>
-  );
-}
-
-/**
- * High-precision aerospace CAD dashed axial guide lines that fade in
- * when `explosion > 0.05`.
- */
-function ExplosionGuideLines({
-  exploded,
-  interactionRef,
-}: {
-  exploded: boolean;
-  interactionRef: React.MutableRefObject<UniverseInteractionRef>;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-
-  const { cyanGeo, amberGeo, cyanMat, amberMat } = useMemo(() => {
-    const cyanPts = [
-      // Main Truss X-axis spine (P6 <-> S6)
-      -4.6, 2.13, 0, 4.6, 2.13, 0,
-      // Zenith Z1 vertical axis
-      0, 2.13, -0.52, 0, 2.9, -0.85,
-      // Pressurized USOS + ROS longitudinal Z-axis
-      0, -0.87, 3.6, 0, -1.07, -6.2,
-      // Harmony lateral axis (Kibo <-> Columbus)
-      -2.2, -0.87, 2.3, 1.65, -0.87, 2.3,
-      // Unity lateral axis (Tranquility <-> Quest)
-      -1.4, -0.87, -0.6, 2.9, -1.9, -1.33,
-      // Zvezda vertical axis (Nauka/Prichal <-> MRM-2)
-      0, -2.9, -6.0, 0, -0.25, -5.9,
-      // Port & Starboard Solar Array vertical axes
-      -5.0, 1.2, 0.35, -5.0, 4.4, 0.35,
-      5.0, 1.2, 0.35, 5.0, 4.4, 0.35,
-    ];
-
-    const amberPts = [
-      // Origin to Truss
-      0, 0, 0, 0, 1.85, 0,
-      // Truss to Port & Starboard Solar Arrays
-      -2.2, 1.85, 0, -2.35, 2.55, 0.35,
-      2.2, 1.85, 0, 2.35, 2.55, 0.35,
-      // Truss to HRS Radiators
-      -0.88, 2.13, -0.2, -1.45, 2.39, -2.65,
-      0.88, 2.13, -0.2, 1.45, 2.39, -2.65,
-      // Origin to USOS & Russian Segment
-      0, 0, 0, 0, -0.85, 0.75,
-      0, -0.85, -0.6, 0, -1.05, -2.95,
-      // Harmony to Forward Docking Adapters
-      0, -0.87, 2.3, 0, 0.25, 4.9,
-      // Unity to Airlock & Logistics
-      0, -0.87, -0.6, 2.05, -2.05, -0.55,
-    ];
-
-    const cGeo = new THREE.BufferGeometry();
-    cGeo.setAttribute('position', new THREE.Float32BufferAttribute(cyanPts, 3));
-    const cLines = new THREE.LineSegments(cGeo);
-    cLines.computeLineDistances();
-
-    const aGeo = new THREE.BufferGeometry();
-    aGeo.setAttribute('position', new THREE.Float32BufferAttribute(amberPts, 3));
-    const aLines = new THREE.LineSegments(aGeo);
-    aLines.computeLineDistances();
-
-    const cMat = new THREE.LineDashedMaterial({
-      color: '#38bdf8',
-      dashSize: 0.16,
-      gapSize: 0.09,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-
-    const aMat = new THREE.LineDashedMaterial({
-      color: '#f59e0b',
-      dashSize: 0.12,
-      gapSize: 0.1,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-    });
-
-    return { cyanGeo: cGeo, amberGeo: aGeo, cyanMat: cMat, amberMat: aMat };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      cyanGeo.dispose();
-      amberGeo.dispose();
-      cyanMat.dispose();
-      amberMat.dispose();
-    };
-  }, [cyanGeo, amberGeo, cyanMat, amberMat]);
-
-  useFrame((_, delta) => {
-    if (!groupRef.current) return;
-    const dt = Math.min(delta, 0.05);
-    const factor = getExplosionFactor(interactionRef, exploded);
-    const target = factor > 0.05 ? Math.min(1, (factor - 0.05) / 0.25) : 0;
-
-    cyanMat.opacity = damp(cyanMat.opacity, target * 0.58, 8, dt);
-    amberMat.opacity = damp(amberMat.opacity, target * 0.44, 8, dt);
-    groupRef.current.visible = cyanMat.opacity > 0.01;
-  });
-
-  return (
-    <group ref={groupRef} visible={false}>
-      <lineSegments geometry={cyanGeo} material={cyanMat} />
-      <lineSegments geometry={amberGeo} material={amberMat} />
     </group>
   );
 }
@@ -1106,41 +996,10 @@ export function SatelliteLabScene({
 
   return (
     <>
-      {/* Orbital High-Contrast Studio Lighting */}
-      <Environment resolution={128} frames={1}>
-        <Lightformer
-          form="rect"
-          intensity={2.9}
-          position={[5, 7, 6]}
-          rotation={[Math.PI / 3, 0.4, 0]}
-          scale={[12, 5, 1]}
-          color="#fffbeb"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.6}
-          position={[-7, 3, -4]}
-          rotation={[0, Math.PI / 2.5, 0]}
-          scale={[10, 5, 1]}
-          color="#bae6fd"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.1}
-          position={[0, -6, 2]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[12, 6, 1]}
-          color="#94a3b8"
-        />
-      </Environment>
-
       <directionalLight position={[7, 8, 6]} intensity={2.35} color="#fffbeb" />
       <directionalLight position={[-6, -3, -5]} intensity={0.95} color="#7dd3fc" />
 
       <group ref={rootRef} position={[0, -0.1, 0]} rotation={[0.26, -0.52, 0.03]} scale={0.76}>
-        {/* CAD Axial & Vector Explosion Guide Lines */}
-        <ExplosionGuideLines exploded={exploded} interactionRef={interactionRef} />
-
         {/* =====================================================================
             1. INTEGRATED TRUSS STRUCTURE (S6–P6), SARJ, CANADARM2 & AMS-02
            ===================================================================== */}

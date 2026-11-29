@@ -1,5 +1,17 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Camera, Cpu, Hand, Layers, Lock, MousePointerClick } from 'lucide-react';
+import {
+  ArrowRight,
+  Camera,
+  Car,
+  Compass,
+  Cpu,
+  Hand,
+  Orbit,
+  Satellite,
+  Wrench,
+} from 'lucide-react';
+import { WORLDS } from '../data/worldsData';
+import { WorldId } from '../types/worlds';
 import { useTheme } from '../context/ThemeContext';
 import { HndGestLogo } from './HndGestLogo';
 import { ThemeSwitcher } from './ThemeSwitcher';
@@ -7,34 +19,31 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 interface LandingScreenProps {
   onStartExperience: () => void;
   onStartMouseOnly: () => void;
+  onExploreWorlds?: () => void;
+  onSelectLabFromLanding?: (worldId: WorldId) => void;
 }
 
-const CAPABILITIES = [
-  {
-    icon: Hand,
-    title: 'Zero-Latency Vision',
-    detail: '1-Euro adaptive filtering synced to 60fps camera frames',
-  },
-  {
-    icon: Lock,
-    title: 'Closed-Fist Pose Lock',
-    detail: 'Freeze any viewing angle or separation state effortlessly',
-  },
-  {
-    icon: Layers,
-    title: '51-Part Exploded View',
-    detail: 'Spread two hands to separate components continuously',
-  },
-  {
-    icon: Cpu,
-    title: 'Multi-Lab Studio',
-    detail: 'Realistic PBR Supercar, Jet Engine, Workstation & ISS Spacecraft',
-  },
-];
+function getLabIcon(id: WorldId) {
+  switch (id) {
+    case 'automotive':
+      return Car;
+    case 'engineering':
+    case 'jet_engine':
+      return Wrench;
+    case 'laptop':
+      return Cpu;
+    case 'satellite':
+      return Satellite;
+    default:
+      return Orbit;
+  }
+}
 
 export function LandingScreen({
   onStartExperience,
   onStartMouseOnly,
+  onExploreWorlds,
+  onSelectLabFromLanding,
 }: LandingScreenProps) {
   const { resolvedTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
@@ -43,98 +52,162 @@ export function LandingScreen({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, y: -12 }}
+      exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-30 flex items-center justify-center md:justify-start px-4 sm:px-10 md:px-16 py-12 pointer-events-none"
+      className="fixed inset-0 z-30 flex flex-col justify-between px-4 sm:px-8 lg:px-12 py-4 sm:py-6 pointer-events-none"
     >
-      {/* Top-right Theme Switcher */}
-      <div className="pointer-events-auto fixed right-4 top-4 z-40">
-        <ThemeSwitcher />
-      </div>
-
-      {/* Editorial gradient scrim so the 3D Supercar Studio shines on the right */}
+      {/* Subtle directional backdrop scrim so the center/right 3D showcase stays huge & unobstructed */}
       <div
         className={`pointer-events-none absolute inset-0 ${
           isLight
-            ? 'bg-gradient-to-r from-[#f4f6fa]/95 via-[#f4f6fa]/70 to-transparent'
-            : 'bg-gradient-to-r from-[#090b10]/92 via-[#090b10]/65 to-transparent'
+            ? 'bg-gradient-to-r from-[#f4f6fa]/90 via-[#f4f6fa]/45 to-transparent'
+            : 'bg-gradient-to-r from-[#05070c]/90 via-[#05070c]/42 to-transparent'
         }`}
       />
 
-      {/* Modern Studio Launch Card */}
-      <motion.section
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, delay: 0.08 }}
-        className="pointer-events-auto relative z-10 w-full max-w-xl glass-panel-strong rounded-3xl p-6 sm:p-8 md:p-9"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-cosmos-950/60 px-3.5 py-1.5">
-            <HndGestLogo size="sm" />
-            <span className="font-display text-xs font-bold tracking-[0.2em] text-white">
-              HND GEST
-            </span>
-          </div>
-          <span className="font-mono text-[10px] tracking-[0.18em] text-neon-cyan uppercase">
-            SPATIAL STUDIO
+      {/* 1. SLIM TOP NAVIGATION BAR */}
+      <header className="pointer-events-auto relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-3 glass-panel rounded-full px-4 py-2">
+        <div className="flex items-center gap-2.5">
+          <HndGestLogo size="sm" />
+          <span className="font-display text-xs sm:text-sm font-bold tracking-[0.24em] text-white">
+            HND GEST
           </span>
         </div>
 
-        <h1 className="mt-6 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-[1.1]">
-          Control 3D Worlds{' '}
-          <span className="text-neon-cyan">With Your Hands.</span>
-        </h1>
+        <nav className="hidden md:flex items-center gap-6 font-display text-[10px] tracking-[0.2em] text-slate-300 uppercase">
+          <button onClick={onStartMouseOnly} className="text-white transition hover:text-neon-cyan">
+            Home
+          </button>
+          <button onClick={onStartMouseOnly} className="transition hover:text-neon-cyan">
+            Explore
+          </button>
+          <button
+            onClick={onExploreWorlds ?? onStartMouseOnly}
+            className="transition hover:text-neon-cyan"
+          >
+            Labs
+          </button>
+          <button onClick={onStartExperience} className="transition hover:text-neon-cyan">
+            About
+          </button>
+        </nav>
 
-        <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-300">
-          Inspect realistic PBR vehicles, aerospace propulsion, workstation hardware, and
-          orbital spacecraft using local real-time webcam hand tracking—zero uploads, zero clutter.
-        </p>
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="hidden lg:flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[10px] text-slate-300">
+            <span className="flex items-center gap-1.5">
+              <Hand className="h-3 w-3 text-neon-cyan" />
+              TRACKING: STANDBY
+            </span>
+            <span className="h-3 w-px bg-white/10" />
+            <span className="flex items-center gap-1.5">
+              <Camera className="h-3 w-3 text-slate-400" />
+              CAM: READY
+            </span>
+          </div>
+          <ThemeSwitcher />
+        </div>
+      </header>
 
-        {/* 2x2 Capability Grid */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {CAPABILITIES.map((cap) => {
-            const Icon = cap.icon;
+      {/* 2. SPACIOUS EDITORIAL HERO (LEFT) + CENTER/RIGHT 3D VISUAL SHOWCASE */}
+      <div className="relative z-10 mx-auto my-auto flex w-full max-w-7xl items-center">
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.08 }}
+          className="pointer-events-auto max-w-xl"
+        >
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3.5 py-1 font-mono text-[10px] tracking-[0.22em] text-neon-cyan uppercase backdrop-blur-md">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon-cyan shadow-[0_0_8px_#00f0ff]" />
+            SPATIAL 3D LABORATORY
+          </div>
+
+          <h1 className="mt-5 font-display text-5xl sm:text-6xl lg:text-7xl font-bold tracking-[0.12em] text-white leading-none">
+            HND GEST
+          </h1>
+
+          <p className="mt-3 font-display text-sm sm:text-lg font-semibold tracking-[0.16em] text-neon-cyan uppercase">
+            EXPLORE THE DIGITAL WORLD WITH YOUR HANDS.
+          </p>
+
+          <p className="mt-4 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">
+            Interact with immersive 3D objects, explore advanced machinery and control
+            virtual environments using real-time hand gestures.
+          </p>
+
+          {/* Primary Hero CTAs */}
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <button
+              onClick={onStartExperience}
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-sky-400 to-cyan-300 px-7 py-3.5 font-display text-xs font-bold tracking-[0.18em] text-slate-950 shadow-[0_10px_32px_rgba(56,189,248,0.28)] transition-all hover:brightness-110 hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <Camera className="h-4 w-4" />
+              <span>LAUNCH EXPERIENCE</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+
+            <button
+              onClick={onExploreWorlds ?? onStartMouseOnly}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3.5 font-display text-xs font-semibold tracking-[0.16em] text-white backdrop-blur-md transition hover:border-cyan-400/50 hover:bg-cyan-500/10"
+            >
+              <Compass className="h-4 w-4 text-neon-cyan" />
+              <span>EXPLORE LABS</span>
+            </button>
+          </div>
+        </motion.section>
+      </div>
+
+      {/* 3. BOTTOM INTERACTIVE LAB PREVIEW STRIP */}
+      <div className="pointer-events-auto relative z-20 mx-auto w-full max-w-7xl">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {WORLDS.map((world) => {
+            const Icon = getLabIcon(world.id);
             return (
-              <div
-                key={cap.title}
-                className="rounded-2xl border border-white/10 bg-cosmos-950/55 p-3 transition hover:border-sky-400/35"
+              <button
+                key={world.id}
+                onClick={() =>
+                  onSelectLabFromLanding
+                    ? onSelectLabFromLanding(world.id)
+                    : onStartMouseOnly()
+                }
+                className="group glass-panel flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-cyan-400/45"
               >
-                <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-neon-cyan shrink-0" />
-                  <span className="text-xs font-semibold text-white">{cap.title}</span>
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] transition group-hover:border-cyan-400/40">
+                  <Icon className="h-4 w-4" style={{ color: world.accentColor }} />
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-slate-400">
-                  {cap.detail}
-                </p>
-              </div>
+                <div className="min-w-0">
+                  <div className="truncate font-display text-[10px] font-bold tracking-[0.12em] text-white">
+                    {world.name.replace(' LAB', '')}
+                  </div>
+                  <div className="truncate font-mono text-[9px] text-slate-400">
+                    {world.shortLabel}
+                  </div>
+                </div>
+              </button>
             );
           })}
-        </div>
-
-        {/* Actions */}
-        <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <button
-            onClick={onStartExperience}
-            className="group inline-flex flex-1 items-center justify-center gap-2.5 rounded-2xl bg-sky-500 px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_8px_28px_rgba(56,189,248,0.32)] transition-all hover:bg-sky-400 hover:scale-[1.01] active:scale-[0.99]"
-          >
-            <Camera className="h-4 w-4" />
-            <span>Launch Camera Studio</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </button>
 
           <button
-            onClick={onStartMouseOnly}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3.5 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-white"
+            onClick={() =>
+              onSelectLabFromLanding
+                ? onSelectLabFromLanding('universe')
+                : onStartMouseOnly()
+            }
+            className="group glass-panel flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-cyan-400/45"
           >
-            <MousePointerClick className="h-4 w-4 text-neon-cyan" />
-            <span>Mouse / Touch</span>
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] transition group-hover:border-cyan-400/40">
+              <Orbit className="h-4 w-4 text-neon-cyan" />
+            </div>
+            <div className="min-w-0">
+              <div className="truncate font-display text-[10px] font-bold tracking-[0.12em] text-white">
+                UNIVERSE
+              </div>
+              <div className="truncate font-mono text-[9px] text-slate-400">
+                00 // COSMOS
+              </div>
+            </div>
           </button>
         </div>
-
-        <p className="mt-4 font-mono text-[10px] tracking-wider text-slate-400">
-          Camera permission is requested only after clicking Launch. 100% local in-browser MediaPipe vision.
-        </p>
-      </motion.section>
+      </div>
     </motion.div>
   );
 }

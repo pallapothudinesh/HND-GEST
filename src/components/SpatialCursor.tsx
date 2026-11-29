@@ -13,6 +13,7 @@ interface SpatialCursorProps {
 export function SpatialCursor({ active, position }: SpatialCursorProps) {
   const hoverTimerRef = useRef<number | null>(null);
   const lastTargetRef = useRef<Element | null>(null);
+  const lastHitPosRef = useRef<{ x: number; y: number }>({ x: -100, y: -100 });
 
   useEffect(() => {
     if (!active) {
@@ -21,11 +22,19 @@ export function SpatialCursor({ active, position }: SpatialCursorProps) {
         hoverTimerRef.current = null;
       }
       lastTargetRef.current = null;
+      lastHitPosRef.current = { x: -100, y: -100 };
       return;
     }
 
     const x = position.x * window.innerWidth;
     const y = position.y * window.innerHeight;
+    if (
+      Math.abs(x - lastHitPosRef.current.x) < 6 &&
+      Math.abs(y - lastHitPosRef.current.y) < 6
+    ) {
+      return;
+    }
+    lastHitPosRef.current = { x, y };
     const el = document.elementFromPoint(x, y)?.closest('[data-spatial-clickable="true"]') ?? null;
 
     if (el !== lastTargetRef.current) {
@@ -45,10 +54,9 @@ export function SpatialCursor({ active, position }: SpatialCursorProps) {
 
   return (
     <div
-      className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 transition-transform duration-75"
+      className="pointer-events-none fixed left-0 top-0 z-50 transition-transform duration-75 will-change-transform"
       style={{
-        left: `${position.x * 100}%`,
-        top: `${position.y * 100}%`,
+        transform: `translate3d(calc(${position.x * 100}vw - 50%), calc(${position.y * 100}vh - 50%), 0)`,
       }}
     >
       <div className="relative flex h-9 w-9 items-center justify-center">

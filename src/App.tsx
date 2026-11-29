@@ -4,6 +4,7 @@ import { AboutPanel } from './components/AboutPanel';
 import { CameraPreview } from './components/CameraPreview';
 import { CreatorFooter } from './components/CreatorFooter';
 import { GestureGuide } from './components/GestureGuide';
+import { HandTrackingStatusPanel } from './components/HandTrackingStatusPanel';
 import { HUD } from './components/HUD';
 import { LabInspectorPanel } from './components/LabInspectorPanel';
 import { LandingScreen } from './components/LandingScreen';
@@ -132,6 +133,38 @@ export default function App() {
     neuralAudio.playTransition();
     setHasStarted(true);
     setPreviewVisible(false);
+  }, []);
+
+  const handleExploreWorldsFromLanding = useCallback(() => {
+    neuralAudio.playTransition();
+    setHasStarted(true);
+    setPreviewVisible(false);
+    setWorldHubOpen(true);
+  }, []);
+
+  const handleSelectLabFromLanding = useCallback((worldId: WorldId) => {
+    neuralAudio.playTransition();
+    setHasStarted(true);
+    setPreviewVisible(false);
+    setActiveWorld(worldId);
+    setWorldHubOpen(false);
+    setSelectedPartId(null);
+    setInspectorOpen(false);
+    setExploded(false);
+    setSliderExplosion(0);
+    setInteriorView(false);
+    setSelectedPlanetId(null);
+    setResetNonce((n) => n + 1);
+    if (worldId === 'universe') {
+      setActiveSection('universe');
+    }
+  }, []);
+
+  const handleGoHome = useCallback(() => {
+    neuralAudio.playClick();
+    setWorldHubOpen(false);
+    setGuideVisible(false);
+    setHasStarted(false);
   }, []);
 
   const handleSelectWorld = useCallback((worldId: WorldId) => {
@@ -320,6 +353,8 @@ export default function App() {
           <LandingScreen
             onStartExperience={handleStartExperience}
             onStartMouseOnly={handleStartMouseOnly}
+            onExploreWorlds={handleExploreWorldsFromLanding}
+            onSelectLabFromLanding={handleSelectLabFromLanding}
           />
         )}
       </AnimatePresence>
@@ -344,6 +379,7 @@ export default function App() {
               neuralAudio.playClick();
               setWorldHubOpen(true);
             }}
+            onGoHome={handleGoHome}
             onToggleHud={handleToggleHud}
             onToggleGuide={handleToggleGuide}
             onToggleAudio={handleToggleAudio}
@@ -351,20 +387,31 @@ export default function App() {
           />
 
           {hudVisible && (
-            <StudioDock
-              activeWorld={activeWorld}
-              handState={handState}
-              exploded={exploded}
-              explosionProgress={currentExplosionProgress}
-              interiorView={interiorView}
-              onSetExploded={handleSetExploded}
-              onExplosionSliderChange={handleExplosionSliderChange}
-              onToggleInterior={() => {
-                neuralAudio.playTransition();
-                setInteriorView((v) => !v);
-              }}
-              onReset={handleResetExperienceWithGestures}
-            />
+            <>
+              <HandTrackingStatusPanel
+                cameraStatus={cameraStatus}
+                isModelLoading={isModelLoading}
+                modelError={modelError}
+                handState={handState}
+                onToggleGuide={handleToggleGuide}
+                onReset={handleResetExperienceWithGestures}
+              />
+              <StudioDock
+                activeWorld={activeWorld}
+                handState={handState}
+                exploded={exploded}
+                explosionProgress={currentExplosionProgress}
+                interiorView={interiorView}
+                onSetExploded={handleSetExploded}
+                onExplosionSliderChange={handleExplosionSliderChange}
+                onToggleInterior={() => {
+                  neuralAudio.playTransition();
+                  setInteriorView((v) => !v);
+                }}
+                onExitWorld={() => handleSelectWorld('universe')}
+                onReset={handleResetExperienceWithGestures}
+              />
+            </>
           )}
 
           <GestureGuide

@@ -113,13 +113,17 @@ export function useHandTracking(
     let rafId = 0;
     let rvfcId = 0;
     let lastVideoTime = -1;
+    let lastInferMs = 0;
     let isInferring = false;
+    const MIN_INFERENCE_INTERVAL_MS = 32;
 
     const runInference = (now: number) => {
       const landmarker = landmarkerRef.current;
       if (!landmarker || video.readyState < 2 || isInferring) return;
       if (video.currentTime === lastVideoTime) return;
+      if (now - lastInferMs < MIN_INFERENCE_INTERVAL_MS) return;
 
+      lastInferMs = now;
       lastVideoTime = video.currentTime;
       isInferring = true;
 

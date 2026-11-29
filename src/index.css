@@ -3,15 +3,15 @@
 @tailwind utilities;
 
 :root {
-  --bg-main: #090b10;
-  --bg-secondary: #10141f;
-  --bg-card: rgba(16, 21, 34, 0.72);
-  --bg-card-strong: rgba(18, 24, 38, 0.88);
+  --bg-main: #05070c;
+  --bg-secondary: #0b0f18;
+  --bg-card: rgba(11, 15, 24, 0.72);
+  --bg-card-strong: rgba(13, 18, 29, 0.88);
   --accent-primary: #38bdf8;
   --accent-secondary: #818cf8;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
-  --border-color: rgba(255, 255, 255, 0.09);
+  --border-color: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(56, 189, 248, 0.28);
 }
 

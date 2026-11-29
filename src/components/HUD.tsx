@@ -9,6 +9,7 @@ import {
   Globe2,
   Hand,
   HelpCircle,
+  Home,
   Info,
   Maximize2,
   Minimize2,
@@ -35,6 +36,7 @@ interface HUDProps {
   isFullscreen: boolean;
   onSelectSection: (section: MenuSection) => void;
   onOpenWorldHub: () => void;
+  onGoHome: () => void;
   onToggleHud: () => void;
   onToggleGuide: () => void;
   onToggleAudio: () => void;
@@ -69,6 +71,7 @@ export const HUD = memo(function HUD({
   isFullscreen,
   onSelectSection,
   onOpenWorldHub,
+  onGoHome,
   onToggleHud,
   onToggleGuide,
   onToggleAudio,
@@ -122,6 +125,27 @@ export const HUD = memo(function HUD({
 
         {/* CENTER: Clean Studio Navigation */}
         <nav className="flex items-center gap-1" aria-label="Studio Navigation">
+          <button
+            data-spatial-clickable="true"
+            onClick={onGoHome}
+            className="hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase text-slate-300 transition hover:bg-white/5 hover:text-white border border-transparent"
+          >
+            <Home className="h-3 w-3" />
+            <span>Home</span>
+          </button>
+
+          <button
+            data-spatial-clickable="true"
+            onClick={() => onSelectSection('universe')}
+            className={`rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+              !isWorldLabActive && activeSection === 'universe'
+                ? 'bg-cyan-400/20 text-white border border-cyan-400/45'
+                : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
+            }`}
+          >
+            Explore
+          </button>
+
           <button
             data-spatial-clickable="true"
             onClick={onOpenWorldHub}

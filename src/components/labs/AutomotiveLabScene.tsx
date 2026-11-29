@@ -1,6 +1,6 @@
 import { Component, ErrorInfo, ReactNode, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Environment, Lightformer, useGLTF } from '@react-three/drei';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme } from '../../context/ThemeContext';
 import { UniverseInteractionRef } from '../../types/scene';
@@ -366,34 +366,6 @@ export function AutomotiveLabScene(props: AutomotiveLabSceneProps) {
 
   return (
     <group>
-      {/* Clean Studio Environment Reflections (128px cubemap for fast mount) */}
-      <Environment resolution={128} frames={1}>
-        <Lightformer
-          form="rect"
-          intensity={2.8}
-          position={[0, 6, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={[12, 5, 1]}
-          color="#f0f9ff"
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.0}
-          position={[-6, 2, 4]}
-          rotation={[0, Math.PI / 3, 0]}
-          scale={[7, 3, 1]}
-          color="#38bdf8"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.6}
-          position={[6, 2, -4]}
-          rotation={[0, -Math.PI / 3, 0]}
-          scale={[7, 3, 1]}
-          color="#818cf8"
-        />
-      </Environment>
-
       {/* Clean Studio Showroom Plinth */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.82, 0]}>
         <ringGeometry args={[3.1, 3.16, 72]} />

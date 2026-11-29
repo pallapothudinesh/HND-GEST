@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { UniverseInteractionRef } from '../../types/scene';
 import { damp, lerp } from '../../utils/smoothing';
@@ -728,33 +727,6 @@ export function LaptopLabScene({
 
   return (
     <>
-      <Environment resolution={128} frames={1}>
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          position={[0, 6, 4]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={[12, 5, 1]}
-          color="#ffffff"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.5}
-          position={[-6, 3, 4]}
-          rotation={[0, Math.PI / 3, 0]}
-          scale={[7, 3, 1]}
-          color="#f1f5f9"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.3}
-          position={[6, 3, -4]}
-          rotation={[0, -Math.PI / 3, 0]}
-          scale={[7, 3, 1]}
-          color="#e2e8f0"
-        />
-      </Environment>
-
       <group ref={rootRef} position={[0, -0.35, 0]} rotation={[0.18, -0.45, 0]}>
         {/* 1. MOLDED BOTTOM CHASSIS WITH INTAKE GRILLE, COPPER EMI PATCH, SCREW BOSSES & RUBBER FEET */}
         <LayerGroup

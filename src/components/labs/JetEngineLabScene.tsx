@@ -1,6 +1,5 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { UniverseInteractionRef } from '../../types/scene';
 import { damp, lerp } from '../../utils/smoothing';
@@ -185,34 +184,6 @@ export function JetEngineLabScene({
 
   return (
     <>
-      {/* Studio Softbox Reflections */}
-      <Environment resolution={128} frames={1}>
-        <Lightformer
-          form="rect"
-          intensity={2.6}
-          position={[0, 6, 3]}
-          rotation={[Math.PI / 2, 0, 0]}
-          scale={[12, 4, 1]}
-          color="#f8fafc"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.8}
-          position={[-6, 2, 4]}
-          rotation={[0, Math.PI / 3, 0]}
-          scale={[7, 3, 1]}
-          color="#e0f2fe"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.5}
-          position={[6, 2, -4]}
-          rotation={[0, -Math.PI / 3, 0]}
-          scale={[7, 3, 1]}
-          color="#bae6fd"
-        />
-      </Environment>
-
       <group ref={rootRef} position={[0, 0.1, 0]} rotation={[0, -0.52, 0]}>
         {/* 1. INTAKE NACELLE & LEADING EDGE */}
         <AxialStage

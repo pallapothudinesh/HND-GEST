@@ -1,6 +1,6 @@
-import { Component, ComponentRef, ErrorInfo, lazy, memo, ReactNode, Suspense, useEffect, useMemo, useRef } from 'react';
+import { Component, ComponentRef, ErrorInfo, lazy, memo, ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, OrbitControls, Stars } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer, OrbitControls, PerformanceMonitor, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { WORLDS } from '../data/worldsData';
 import { useTheme } from '../context/ThemeContext';
@@ -371,6 +371,36 @@ function SceneRig({
         />
       )}
 
+      {/* Shared Studio Environment Reflections (rendered once, zero cubemap rebuild on lab switch) */}
+      {!showCosmicUniverse && (
+        <Environment resolution={128} frames={1}>
+          <Lightformer
+            form="rect"
+            intensity={2.6}
+            position={[0, 6, 3]}
+            rotation={[Math.PI / 2, 0, 0]}
+            scale={[12, 5, 1]}
+            color="#f8fafc"
+          />
+          <Lightformer
+            form="rect"
+            intensity={1.8}
+            position={[-6, 2, 4]}
+            rotation={[0, Math.PI / 3, 0]}
+            scale={[8, 4, 1]}
+            color="#38bdf8"
+          />
+          <Lightformer
+            form="rect"
+            intensity={1.5}
+            position={[6, 2, -4]}
+            rotation={[0, -Math.PI / 3, 0]}
+            scale={[8, 4, 1]}
+            color="#818cf8"
+          />
+        </Environment>
+      )}
+
       {/* Grounded Studio Contact Shadows in Labs */}
       {!showCosmicUniverse && (
         <ContactShadows
@@ -531,11 +561,13 @@ class WebGLErrorBoundary extends Component<
 }
 
 export const UniverseScene = memo(function UniverseScene(props: UniverseSceneProps) {
+  const [dpr, setDpr] = useState(1.35);
+
   return (
     <WebGLErrorBoundary>
       <div className="fixed inset-0 z-0">
         <Canvas
-          dpr={[1, 1.35]}
+          dpr={dpr}
           shadows={false}
           camera={{ position: [0, 0.4, 9.2], fov: 50, near: 0.1, far: 150 }}
           gl={{
@@ -550,6 +582,10 @@ export const UniverseScene = memo(function UniverseScene(props: UniverseScenePro
             }
           }}
         >
+          <PerformanceMonitor
+            onDecline={() => setDpr(1)}
+            onIncline={() => setDpr(1.35)}
+          />
           <SceneRig {...props} />
         </Canvas>
       </div>

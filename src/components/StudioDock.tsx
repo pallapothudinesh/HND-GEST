@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Car, RotateCcw } from 'lucide-react';
+import { Car, LogOut, RotateCcw } from 'lucide-react';
 import { HandTrackingState } from '../types/gestures';
 import { WorldId } from '../types/worlds';
 
@@ -12,6 +12,7 @@ interface StudioDockProps {
   onSetExploded: (val: boolean) => void;
   onExplosionSliderChange: (val: number) => void;
   onToggleInterior: () => void;
+  onExitWorld: () => void;
   onReset: () => void;
 }
 
@@ -24,6 +25,7 @@ export function StudioDock({
   onSetExploded,
   onExplosionSliderChange,
   onToggleInterior,
+  onExitWorld,
   onReset,
 }: StudioDockProps) {
   const supportsExplode =
@@ -41,9 +43,9 @@ export function StudioDock({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      className="pointer-events-auto fixed bottom-14 left-1/2 z-30 w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2"
+      className="pointer-events-auto fixed bottom-12 left-1/2 z-30 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2"
     >
-      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5">
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-2 rounded-full px-3.5 py-2">
         {/* Live Gesture Pill */}
         <div className="flex items-center gap-2 pr-1">
           <span
@@ -128,6 +130,18 @@ export function StudioDock({
             <RotateCcw className="h-3 w-3" />
             <span className="hidden sm:inline">RESET</span>
           </button>
+
+          {activeWorld !== 'universe' && (
+            <button
+              type="button"
+              onClick={onExitWorld}
+              title="Exit to Cosmic Universe"
+              className="flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[9px] text-slate-300 transition hover:border-cyan-400/50 hover:text-white"
+            >
+              <LogOut className="h-3 w-3 text-neon-cyan" />
+              <span className="hidden sm:inline">EXIT WORLD</span>
+            </button>
+          )}
         </div>
       </div>
     </motion.div>
