@@ -9,6 +9,7 @@ interface EngineLabSceneProps {
   selectedPartId: string | null;
   onSelectPart: (id: string) => void;
   exploded: boolean;
+  active?: boolean;
 }
 
 function ExplodablePart({
@@ -16,6 +17,7 @@ function ExplodablePart({
   basePos,
   explodedPos,
   exploded,
+  active = true,
   interactionRef,
   onSelect,
   children,
@@ -24,13 +26,14 @@ function ExplodablePart({
   basePos: [number, number, number];
   explodedPos: [number, number, number];
   exploded: boolean;
+  active?: boolean;
   interactionRef: React.MutableRefObject<UniverseInteractionRef>;
   onSelect: (id: string) => void;
   children: React.ReactNode;
 }) {
   const ref = useRef<THREE.Group>(null);
   useFrame((_, delta) => {
-    if (!ref.current) return;
+    if (!active || !ref.current) return;
     const dt = Math.min(delta, 0.05);
     const inter = interactionRef.current;
     const factor = inter.handExplosionActive
@@ -69,6 +72,7 @@ export function EngineLabScene({
   selectedPartId,
   onSelectPart,
   exploded,
+  active = true,
 }: EngineLabSceneProps) {
   const rootRef = useRef<THREE.Group>(null);
   const crankRef = useRef<THREE.Group>(null);
@@ -79,6 +83,7 @@ export function EngineLabScene({
   const fanRef = useRef<THREE.Mesh>(null);
 
   useFrame((state, delta) => {
+    if (!active) return;
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime * 3.8;
     const inter = interactionRef.current;

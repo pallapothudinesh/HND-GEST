@@ -1,14 +1,18 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { createContext, useContext, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { UniverseInteractionRef } from '../../types/scene';
 import { damp, lerp } from '../../utils/smoothing';
+
+const LabActiveContext = createContext(true);
 
 interface SatelliteLabSceneProps {
   interactionRef: React.MutableRefObject<UniverseInteractionRef>;
   selectedPartId: string | null;
   onSelectPart: (id: string | null) => void;
   exploded: boolean;
+  active?: boolean;
 }
 
 interface SatellitePartProps {
@@ -59,20 +63,31 @@ function SatellitePart({
   children,
 }: SatellitePartProps) {
   const ref = useRef<THREE.Group>(null);
+  const active = useContext(LabActiveContext);
+  const factorRef = useRef(-1);
 
   useFrame((_, delta) => {
-    if (!ref.current) return;
+    if (!active || !ref.current) return;
+    const targetFactor = getExplosionFactor(interactionRef, exploded);
+    if (Math.abs(targetFactor - factorRef.current) < 0.0004) return;
     const dt = Math.min(delta, 0.05);
-    const factor = getExplosionFactor(interactionRef, exploded);
+    const prev = factorRef.current < 0 ? targetFactor : factorRef.current;
+    const next = damp(prev, targetFactor, 7.5, dt);
+    factorRef.current = Math.abs(targetFactor - next) < 0.0004 ? targetFactor : next;
+    const factor = factorRef.current;
 
-    ref.current.position.x = damp(ref.current.position.x, lerp(basePos[0], explodedPos[0], factor), 7.5, dt);
-    ref.current.position.y = damp(ref.current.position.y, lerp(basePos[1], explodedPos[1], factor), 7.5, dt);
-    ref.current.position.z = damp(ref.current.position.z, lerp(basePos[2], explodedPos[2], factor), 7.5, dt);
+    ref.current.position.set(
+      lerp(basePos[0], explodedPos[0], factor),
+      lerp(basePos[1], explodedPos[1], factor),
+      lerp(basePos[2], explodedPos[2], factor)
+    );
 
     if (explodedRot) {
-      ref.current.rotation.x = damp(ref.current.rotation.x, lerp(baseRot[0], explodedRot[0], factor), 7.5, dt);
-      ref.current.rotation.y = damp(ref.current.rotation.y, lerp(baseRot[1], explodedRot[1], factor), 7.5, dt);
-      ref.current.rotation.z = damp(ref.current.rotation.z, lerp(baseRot[2], explodedRot[2], factor), 7.5, dt);
+      ref.current.rotation.set(
+        lerp(baseRot[0], explodedRot[0], factor),
+        lerp(baseRot[1], explodedRot[1], factor),
+        lerp(baseRot[2], explodedRot[2], factor)
+      );
     }
   });
 
@@ -110,15 +125,24 @@ function ExplodedSubPart({
   children,
 }: ExplodedSubPartProps) {
   const ref = useRef<THREE.Group>(null);
+  const active = useContext(LabActiveContext);
+  const factorRef = useRef(-1);
 
   useFrame((_, delta) => {
-    if (!ref.current) return;
+    if (!active || !ref.current) return;
+    const targetFactor = getExplosionFactor(interactionRef, exploded);
+    if (Math.abs(targetFactor - factorRef.current) < 0.0004) return;
     const dt = Math.min(delta, 0.05);
-    const factor = getExplosionFactor(interactionRef, exploded);
+    const prev = factorRef.current < 0 ? targetFactor : factorRef.current;
+    const next = damp(prev, targetFactor, 7.5, dt);
+    factorRef.current = Math.abs(targetFactor - next) < 0.0004 ? targetFactor : next;
+    const factor = factorRef.current;
 
-    ref.current.position.x = damp(ref.current.position.x, lerp(basePos[0], explodedPos[0], factor), 7.5, dt);
-    ref.current.position.y = damp(ref.current.position.y, lerp(basePos[1], explodedPos[1], factor), 7.5, dt);
-    ref.current.position.z = damp(ref.current.position.z, lerp(basePos[2], explodedPos[2], factor), 7.5, dt);
+    ref.current.position.set(
+      lerp(basePos[0], explodedPos[0], factor),
+      lerp(basePos[1], explodedPos[1], factor),
+      lerp(basePos[2], explodedPos[2], factor)
+    );
   });
 
   return (
@@ -148,9 +172,10 @@ function MotionFan({
   bladeCount?: number;
 }) {
   const rotorRef = useRef<THREE.Group>(null);
+  const active = useContext(LabActiveContext);
 
   useFrame((_, delta) => {
-    if (!rotorRef.current) return;
+    if (!active || !rotorRef.current) return;
     rotorRef.current.rotation.z += Math.min(delta, 0.05) * speed;
   });
 
@@ -323,11 +348,11 @@ function hash2d(x: number, y: number): number {
  * Crinkled Gold Kapton MLI (Multi-Layer Insulation) PBR texture set.
  */
 function createKaptonMliTextures() {
-  const size = 256;
+  const size = 128;
   const height = new Float32Array(size * size);
 
   const seeds: Array<{ x: number; y: number; vx: number; vy: number }> = [];
-  for (let i = 0; i < 64; i++) {
+  for (let i = 0; i < 24; i++) {
     seeds.push({
       x: hash2d(i, 1.3) * size,
       y: hash2d(i, 7.9) * size,
@@ -694,8 +719,85 @@ function createRadiatorTextures() {
   return { map, normalMap };
 }
 
+const trussGeometryCache = new Map<string, THREE.BufferGeometry>();
+
+function getMergedTrussGeometry(
+  length: number,
+  width: number,
+  height: number,
+  bays: number
+): THREE.BufferGeometry {
+  const key = `${length.toFixed(3)}_${width.toFixed(3)}_${height.toFixed(3)}_${bays}`;
+  const cached = trussGeometryCache.get(key);
+  if (cached) return cached;
+
+  const hw = width * 0.5;
+  const hh = height * 0.5;
+  const bayLen = length / bays;
+  const diagLen = Math.sqrt(bayLen * bayLen + height * height);
+  const diagAngle = Math.atan2(height, bayLen);
+  const parts: THREE.BufferGeometry[] = [];
+
+  const pushPart = (
+    geo: THREE.BufferGeometry,
+    px: number,
+    py: number,
+    pz: number,
+    rx = 0,
+    ry = 0,
+    rz = 0
+  ) => {
+    const g = geo.clone();
+    if (rx || ry || rz) {
+      g.rotateX(rx);
+      g.rotateY(ry);
+      g.rotateZ(rz);
+    }
+    g.translate(px, py, pz);
+    parts.push(g);
+  };
+
+  const railGeo = new THREE.CylinderGeometry(0.014, 0.014, length, 8);
+  for (const [y, z] of [
+    [hh, hw],
+    [hh, -hw],
+    [-hh, hw],
+    [-hh, -hw],
+  ]) {
+    pushPart(railGeo, 0, y, z, 0, 0, Math.PI / 2);
+  }
+  railGeo.dispose();
+
+  const vertGeo = new THREE.CylinderGeometry(0.009, 0.009, height, 6);
+  const horizGeo = new THREE.CylinderGeometry(0.009, 0.009, width, 6);
+  const diagGeo = new THREE.CylinderGeometry(0.008, 0.008, diagLen, 6);
+
+  for (let i = 0; i <= bays; i++) {
+    const x = -length * 0.5 + i * bayLen;
+    pushPart(vertGeo, x, 0, hw);
+    pushPart(vertGeo, x, 0, -hw);
+    pushPart(horizGeo, x, hh, 0, Math.PI / 2, 0, 0);
+    pushPart(horizGeo, x, -hh, 0, Math.PI / 2, 0, 0);
+
+    if (i < bays) {
+      const rz = i % 2 === 0 ? diagAngle : -diagAngle;
+      pushPart(diagGeo, x + bayLen * 0.5, 0, hw, 0, 0, rz);
+      pushPart(diagGeo, x + bayLen * 0.5, 0, -hw, 0, 0, rz);
+    }
+  }
+
+  vertGeo.dispose();
+  horizGeo.dispose();
+  diagGeo.dispose();
+
+  const merged = mergeGeometries(parts, false) ?? new THREE.BoxGeometry(length, height, width);
+  parts.forEach((p) => p.dispose());
+  trussGeometryCache.set(key, merged);
+  return merged;
+}
+
 /**
- * Open-lattice cross-braced truss segment helper
+ * Open-lattice cross-braced truss segment rendered as 1 merged draw call.
  */
 function TrussBay({
   position,
@@ -712,100 +814,60 @@ function TrussBay({
   bays?: number;
   materialProps: Record<string, unknown>;
 }) {
-  const hw = width * 0.5;
-  const hh = height * 0.5;
-  const bayLen = length / bays;
-  const diagLen = Math.sqrt(bayLen * bayLen + height * height);
-  const diagAngle = Math.atan2(height, bayLen);
+  const geometry = useMemo(
+    () => getMergedTrussGeometry(length, width, height, bays),
+    [length, width, height, bays]
+  );
 
   return (
-    <group position={position}>
-      {[
-        [hh, hw],
-        [hh, -hw],
-        [-hh, hw],
-        [-hh, -hw],
-      ].map(([y, z], idx) => (
-        <mesh key={idx} position={[0, y, z]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.014, 0.014, length, 8]} />
-          <meshStandardMaterial {...materialProps} />
-        </mesh>
-      ))}
-
-      {Array.from({ length: bays + 1 }, (_, i) => {
-        const x = -length * 0.5 + i * bayLen;
-        return (
-          <group key={i} position={[x, 0, 0]}>
-            {[hw, -hw].map((z, zi) => (
-              <mesh key={`v-${zi}`} position={[0, 0, z]}>
-                <cylinderGeometry args={[0.009, 0.009, height, 6]} />
-                <meshStandardMaterial {...materialProps} />
-              </mesh>
-            ))}
-            {[hh, -hh].map((y, yi) => (
-              <mesh key={`h-${yi}`} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.009, 0.009, width, 6]} />
-                <meshStandardMaterial {...materialProps} />
-              </mesh>
-            ))}
-            {i < bays && (
-              <>
-                {[hw, -hw].map((z, zi) => (
-                  <mesh
-                    key={`d-${zi}`}
-                    position={[bayLen * 0.5, 0, z]}
-                    rotation={[0, 0, i % 2 === 0 ? diagAngle : -diagAngle]}
-                  >
-                    <cylinderGeometry args={[0.008, 0.008, diagLen, 6]} />
-                    <meshStandardMaterial {...materialProps} />
-                  </mesh>
-                ))}
-              </>
-            )}
-          </group>
-        );
-      })}
-    </group>
+    <mesh position={position} geometry={geometry}>
+      <meshStandardMaterial {...materialProps} />
+    </mesh>
   );
+}
+
+let cachedIssTextures: {
+  kapton: ReturnType<typeof createKaptonMliTextures>;
+  solarTex: ReturnType<typeof createIssSolarArrayTextures>;
+  irosaTex: ReturnType<typeof createIrosaTextures>;
+  hullTex: ReturnType<typeof createHullPanelTextures>;
+  radiatorTex: ReturnType<typeof createRadiatorTextures>;
+} | null = null;
+
+function getSatelliteTextures() {
+  if (!cachedIssTextures) {
+    cachedIssTextures = {
+      kapton: createKaptonMliTextures(),
+      solarTex: createIssSolarArrayTextures(),
+      irosaTex: createIrosaTextures(),
+      hullTex: createHullPanelTextures(),
+      radiatorTex: createRadiatorTextures(),
+    };
+  }
+  return cachedIssTextures;
 }
 
 /**
  * Super-realistic 3D International Space Station (ISS) Assembly.
  * Supports static inspection, click-to-select part telemetry, dramatic
- * multi-tier exploded separation with CAD guide lines, and 4 thermal/avionics motion fans.
+ * multi-tier exploded separation, and 4 thermal/avionics motion fans.
  */
 export function SatelliteLabScene({
   interactionRef,
   selectedPartId,
   onSelectPart,
   exploded,
+  active = true,
 }: SatelliteLabSceneProps) {
   const rootRef = useRef<THREE.Group>(null);
 
-  const kapton = useMemo(() => createKaptonMliTextures(), []);
-  const solarTex = useMemo(() => createIssSolarArrayTextures(), []);
-  const irosaTex = useMemo(() => createIrosaTextures(), []);
-  const hullTex = useMemo(() => createHullPanelTextures(), []);
-  const radiatorTex = useMemo(() => createRadiatorTextures(), []);
-
-  useEffect(() => {
-    return () => {
-      kapton.map.dispose();
-      kapton.normalMap.dispose();
-      kapton.roughnessMap.dispose();
-      solarTex.map.dispose();
-      solarTex.roughnessMap.dispose();
-      irosaTex.map.dispose();
-      irosaTex.roughnessMap.dispose();
-      hullTex.map.dispose();
-      hullTex.roughnessMap.dispose();
-      radiatorTex.map.dispose();
-      radiatorTex.normalMap.dispose();
-    };
-  }, [kapton, solarTex, irosaTex, hullTex, radiatorTex]);
+  const { kapton, solarTex, irosaTex, hullTex, radiatorTex } = useMemo(
+    () => getSatelliteTextures(),
+    []
+  );
 
   useFrame((_, delta) => {
-    if (!rootRef.current) return;
+    if (!active || !rootRef.current) return;
     const dt = Math.min(delta, 0.05);
     const inter = interactionRef.current;
 
@@ -995,7 +1057,7 @@ export function SatelliteLabScene({
   );
 
   return (
-    <>
+    <LabActiveContext.Provider value={active}>
       <directionalLight position={[7, 8, 6]} intensity={2.35} color="#fffbeb" />
       <directionalLight position={[-6, -3, -5]} intensity={0.95} color="#7dd3fc" />
 
@@ -1838,6 +1900,6 @@ export function SatelliteLabScene({
           ))}
         </SatellitePart>
       </group>
-    </>
+    </LabActiveContext.Provider>
   );
 }

@@ -9,6 +9,7 @@ interface JetEngineLabSceneProps {
   selectedPartId: string | null;
   onSelectPart: (id: string | null) => void;
   exploded: boolean;
+  active?: boolean;
 }
 
 function AxialStage({
@@ -16,6 +17,7 @@ function AxialStage({
   baseX,
   explodedX,
   exploded,
+  active = true,
   interactionRef,
   onSelect,
   children,
@@ -24,6 +26,7 @@ function AxialStage({
   baseX: number;
   explodedX: number;
   exploded: boolean;
+  active?: boolean;
   interactionRef: React.MutableRefObject<UniverseInteractionRef>;
   onSelect: (id: string) => void;
   children: React.ReactNode;
@@ -31,7 +34,7 @@ function AxialStage({
   const ref = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    if (!ref.current) return;
+    if (!active || !ref.current) return;
     const dt = Math.min(delta, 0.05);
     const inter = interactionRef.current;
     const factor = inter.handExplosionActive
@@ -74,6 +77,7 @@ export function JetEngineLabScene({
   selectedPartId,
   onSelectPart,
   exploded,
+  active = true,
 }: JetEngineLabSceneProps) {
   const rootRef = useRef<THREE.Group>(null);
   const fanRotorRef = useRef<THREE.Group>(null);
@@ -142,6 +146,7 @@ export function JetEngineLabScene({
   const turbBlades = useMemo(() => Array.from({ length: 26 }, (_, i) => (i / 26) * Math.PI * 2), []);
 
   useFrame((_, delta) => {
+    if (!active) return;
     const dt = Math.min(delta, 0.05);
     const inter = interactionRef.current;
 

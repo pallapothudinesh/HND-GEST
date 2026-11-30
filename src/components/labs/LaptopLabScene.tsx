@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { UniverseInteractionRef } from '../../types/scene';
@@ -9,6 +9,7 @@ interface LaptopLabSceneProps {
   selectedPartId: string | null;
   onSelectPart: (id: string | null) => void;
   exploded: boolean;
+  active?: boolean;
 }
 
 interface KeyDef {
@@ -570,11 +571,86 @@ function LayerGroup({
  * 4. Thermal Module (24-fin copper heatsink, dual curved copper heatpipes with CPU/GPU cold-plate clamps, centrifugal blower with 22 curved blades & braided 4-pin PWM cable)
  * 5. Brushed Aluminum Keyboard Deck (sculpted chiclet keycaps with crisp QWERTY legends, diamond-cut glass trackpad, LED power/fingerprint ring, speaker micro-grilles) & CNC Display Lid (beveled outer shell, dark-slate inner bezel, webcam + IR + dual mics + privacy LED, magnetic latch, dual clutch hinges, anti-glare IPS panel)
  */
+let cachedLaptopAssets: {
+  brushedTex: THREE.CanvasTexture;
+  speakerTex: THREE.CanvasTexture;
+  ipsTex: THREE.CanvasTexture;
+  pcbTex: THREE.CanvasTexture;
+  ssdTex: THREE.CanvasTexture;
+  batteryTex: THREE.CanvasTexture;
+  keyAtlasTex: THREE.CanvasTexture;
+  keyItems: Array<KeyDef & { faceGeo: THREE.BufferGeometry }>;
+  heatpipeGeoLeft: THREE.TubeGeometry;
+  heatpipeGeoRight: THREE.TubeGeometry;
+  fanCableGeo: THREE.TubeGeometry;
+  bmsCableGeo: THREE.TubeGeometry;
+} | null = null;
+
+function getLaptopAssets() {
+  if (cachedLaptopAssets) return cachedLaptopAssets;
+
+  const brushed = createBrushedMetalTexture();
+  const speaker = createSpeakerGrilleTexture();
+  const ips = createIpsPanelTexture();
+  const pcb = createPcbTexture();
+  const ssd = createSsdTexture();
+  const battery = createBatteryTexture();
+  const { keys, atlasTex } = buildKeyboardData();
+
+  const keyItemsWithGeo = keys.map((k) => ({
+    ...k,
+    faceGeo: createKeyCapFaceGeometry(k.w, k.d, k.u0, k.v0, k.u1, k.v1),
+  }));
+
+  const curve1 = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.72, 0.018, -0.18),
+    new THREE.Vector3(-0.22, 0.018, -0.12),
+    new THREE.Vector3(0.36, 0.018, -0.05),
+    new THREE.Vector3(0.96, 0.018, -0.08),
+  ]);
+  const curve2 = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.72, 0.018, -0.25),
+    new THREE.Vector3(-0.22, 0.018, -0.2),
+    new THREE.Vector3(0.36, 0.018, -0.17),
+    new THREE.Vector3(0.96, 0.018, -0.18),
+  ]);
+
+  const pwmCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.88, 0.008, -0.4),
+    new THREE.Vector3(-0.98, 0.004, -0.49),
+    new THREE.Vector3(-1.08, -0.004, -0.47),
+    new THREE.Vector3(-1.12, -0.012, -0.4),
+  ]);
+
+  const bmsCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.18, 0.012, -0.24),
+    new THREE.Vector3(0.12, 0.012, -0.31),
+    new THREE.Vector3(0.06, 0.014, -0.35),
+  ]);
+
+  cachedLaptopAssets = {
+    brushedTex: brushed,
+    speakerTex: speaker,
+    ipsTex: ips,
+    pcbTex: pcb,
+    ssdTex: ssd,
+    batteryTex: battery,
+    keyAtlasTex: atlasTex,
+    keyItems: keyItemsWithGeo,
+    heatpipeGeoLeft: new THREE.TubeGeometry(curve1, 36, 0.022, 12, false),
+    heatpipeGeoRight: new THREE.TubeGeometry(curve2, 36, 0.022, 12, false),
+    fanCableGeo: new THREE.TubeGeometry(pwmCurve, 20, 0.009, 8, false),
+    bmsCableGeo: new THREE.TubeGeometry(bmsCurve, 16, 0.01, 8, false),
+  };
+  return cachedLaptopAssets;
+}
+
 export function LaptopLabScene({
   interactionRef,
   selectedPartId,
   onSelectPart,
   exploded,
+  active = true,
 }: LaptopLabSceneProps) {
   const rootRef = useRef<THREE.Group>(null);
 
@@ -591,94 +667,7 @@ export function LaptopLabScene({
     heatpipeGeoRight,
     fanCableGeo,
     bmsCableGeo,
-  } = useMemo(() => {
-    const brushed = createBrushedMetalTexture();
-    const speaker = createSpeakerGrilleTexture();
-    const ips = createIpsPanelTexture();
-    const pcb = createPcbTexture();
-    const ssd = createSsdTexture();
-    const battery = createBatteryTexture();
-    const { keys, atlasTex } = buildKeyboardData();
-
-    const keyItemsWithGeo = keys.map((k) => ({
-      ...k,
-      faceGeo: createKeyCapFaceGeometry(k.w, k.d, k.u0, k.v0, k.u1, k.v1),
-    }));
-
-    // Dual curved copper heatpipes routing from CPU & GPU cold-plates to copper fin stack
-    const curve1 = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.72, 0.018, -0.18),
-      new THREE.Vector3(-0.22, 0.018, -0.12),
-      new THREE.Vector3(0.36, 0.018, -0.05),
-      new THREE.Vector3(0.96, 0.018, -0.08),
-    ]);
-    const curve2 = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.72, 0.018, -0.25),
-      new THREE.Vector3(-0.22, 0.018, -0.2),
-      new THREE.Vector3(0.36, 0.018, -0.17),
-      new THREE.Vector3(0.96, 0.018, -0.18),
-    ]);
-
-    // Braided 4-pin PWM fan cable
-    const pwmCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.88, 0.008, -0.4),
-      new THREE.Vector3(-0.98, 0.004, -0.49),
-      new THREE.Vector3(-1.08, -0.004, -0.47),
-      new THREE.Vector3(-1.12, -0.012, -0.4),
-    ]);
-
-    // Multi-wire BMS cable from battery pack to motherboard J_BATT
-    const bmsCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.18, 0.012, -0.24),
-      new THREE.Vector3(0.12, 0.012, -0.31),
-      new THREE.Vector3(0.06, 0.014, -0.35),
-    ]);
-
-    return {
-      brushedTex: brushed,
-      speakerTex: speaker,
-      ipsTex: ips,
-      pcbTex: pcb,
-      ssdTex: ssd,
-      batteryTex: battery,
-      keyAtlasTex: atlasTex,
-      keyItems: keyItemsWithGeo,
-      heatpipeGeoLeft: new THREE.TubeGeometry(curve1, 36, 0.022, 12, false),
-      heatpipeGeoRight: new THREE.TubeGeometry(curve2, 36, 0.022, 12, false),
-      fanCableGeo: new THREE.TubeGeometry(pwmCurve, 20, 0.009, 8, false),
-      bmsCableGeo: new THREE.TubeGeometry(bmsCurve, 16, 0.01, 8, false),
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      brushedTex.dispose();
-      speakerTex.dispose();
-      ipsTex.dispose();
-      pcbTex.dispose();
-      ssdTex.dispose();
-      batteryTex.dispose();
-      keyAtlasTex.dispose();
-      keyItems.forEach((k) => k.faceGeo.dispose());
-      heatpipeGeoLeft.dispose();
-      heatpipeGeoRight.dispose();
-      fanCableGeo.dispose();
-      bmsCableGeo.dispose();
-    };
-  }, [
-    brushedTex,
-    speakerTex,
-    ipsTex,
-    pcbTex,
-    ssdTex,
-    batteryTex,
-    keyAtlasTex,
-    keyItems,
-    heatpipeGeoLeft,
-    heatpipeGeoRight,
-    fanCableGeo,
-    bmsCableGeo,
-  ]);
+  } = useMemo(() => getLaptopAssets(), []);
 
   const fanBlades = useMemo(() => Array.from({ length: 22 }, (_, i) => (i / 22) * Math.PI * 2), []);
   const heatsinkFins = useMemo(() => Array.from({ length: 24 }, (_, i) => -0.24 + i * 0.021), []);
@@ -698,6 +687,7 @@ export function LaptopLabScene({
   const ventLouvers = useMemo(() => Array.from({ length: 14 }, (_, i) => -0.78 + i * 0.055), []);
 
   useFrame((_, delta) => {
+    if (!active) return;
     const dt = Math.min(delta, 0.05);
     const inter = interactionRef.current;
 

@@ -200,6 +200,20 @@ function SceneRig({
 }: UniverseSceneProps) {
   const worldGroupRef = useRef<THREE.Group>(null);
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
+  const [visitedWorlds, setVisitedWorlds] = useState<Set<WorldId>>(() =>
+    new Set(activeWorld !== 'universe' ? [activeWorld] : [])
+  );
+
+  useEffect(() => {
+    if (activeWorld !== 'universe') {
+      setVisitedWorlds((prev) => {
+        if (prev.has(activeWorld)) return prev;
+        const next = new Set(prev);
+        next.add(activeWorld);
+        return next;
+      });
+    }
+  }, [activeWorld]);
   const frameCount = useRef(0);
   const lastFpsTime = useRef(performance.now());
   const camTransitionRef = useRef<{ active: boolean; targetZ: number; targetPos?: [number, number, number] }>({
@@ -438,7 +452,7 @@ function SceneRig({
           />
         )}
 
-        {showCosmicUniverse ? (
+        {showCosmicUniverse && (
           <>
             <EnergySphere interactionRef={interactionRef} isLanding={isLanding} />
             {!isLanding && (
@@ -451,7 +465,9 @@ function SceneRig({
               />
             )}
           </>
-        ) : (
+        )}
+
+        <group visible={!showCosmicUniverse}>
           <Suspense
             fallback={
               <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0]}>
@@ -460,47 +476,67 @@ function SceneRig({
               </mesh>
             }
           >
-            {activeWorld === 'automotive' ? (
-              <group position={[isLanding && !isMobile ? 1.55 : 0, 0, 0]}>
+            {visitedWorlds.has('automotive') && (
+              <group
+                visible={activeWorld === 'automotive'}
+                position={[isLanding && !isMobile ? 1.55 : 0, 0, 0]}
+              >
                 <AutomotiveLabScene
                   interactionRef={interactionRef}
                   selectedPartId={selectedPartId}
                   onSelectPart={onSelectPart}
                   interiorView={interiorView}
                   exploded={exploded}
+                  active={!showCosmicUniverse && activeWorld === 'automotive'}
                 />
               </group>
-            ) : activeWorld === 'engineering' ? (
-              <EngineLabScene
-                interactionRef={interactionRef}
-                selectedPartId={selectedPartId}
-                onSelectPart={onSelectPart}
-                exploded={exploded}
-              />
-            ) : activeWorld === 'jet_engine' ? (
-              <JetEngineLabScene
-                interactionRef={interactionRef}
-                selectedPartId={selectedPartId}
-                onSelectPart={onSelectPart}
-                exploded={exploded}
-              />
-            ) : activeWorld === 'laptop' ? (
-              <LaptopLabScene
-                interactionRef={interactionRef}
-                selectedPartId={selectedPartId}
-                onSelectPart={onSelectPart}
-                exploded={exploded}
-              />
-            ) : activeWorld === 'satellite' ? (
-              <SatelliteLabScene
-                interactionRef={interactionRef}
-                selectedPartId={selectedPartId}
-                onSelectPart={onSelectPart}
-                exploded={exploded}
-              />
-            ) : null}
+            )}
+            {visitedWorlds.has('engineering') && (
+              <group visible={activeWorld === 'engineering'}>
+                <EngineLabScene
+                  interactionRef={interactionRef}
+                  selectedPartId={selectedPartId}
+                  onSelectPart={onSelectPart}
+                  exploded={exploded}
+                  active={!showCosmicUniverse && activeWorld === 'engineering'}
+                />
+              </group>
+            )}
+            {visitedWorlds.has('jet_engine') && (
+              <group visible={activeWorld === 'jet_engine'}>
+                <JetEngineLabScene
+                  interactionRef={interactionRef}
+                  selectedPartId={selectedPartId}
+                  onSelectPart={onSelectPart}
+                  exploded={exploded}
+                  active={!showCosmicUniverse && activeWorld === 'jet_engine'}
+                />
+              </group>
+            )}
+            {visitedWorlds.has('laptop') && (
+              <group visible={activeWorld === 'laptop'}>
+                <LaptopLabScene
+                  interactionRef={interactionRef}
+                  selectedPartId={selectedPartId}
+                  onSelectPart={onSelectPart}
+                  exploded={exploded}
+                  active={!showCosmicUniverse && activeWorld === 'laptop'}
+                />
+              </group>
+            )}
+            {visitedWorlds.has('satellite') && (
+              <group visible={activeWorld === 'satellite'}>
+                <SatelliteLabScene
+                  interactionRef={interactionRef}
+                  selectedPartId={selectedPartId}
+                  onSelectPart={onSelectPart}
+                  exploded={exploded}
+                  active={!showCosmicUniverse && activeWorld === 'satellite'}
+                />
+              </group>
+            )}
           </Suspense>
-        )}
+        </group>
       </group>
 
       {!isLanding && (

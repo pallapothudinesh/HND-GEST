@@ -90,7 +90,7 @@ export default function App() {
   const { isModelLoading, modelError, landmarksRef } = useHandTracking(
     videoRef,
     cameraStatus,
-    hasStarted && cameraStatus === 'active',
+    hasStarted && cameraStatus === 'active' && !worldHubOpen,
     processLandmarks
   );
 

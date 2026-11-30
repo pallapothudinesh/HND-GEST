@@ -12,6 +12,7 @@ interface AutomotiveLabSceneProps {
   onSelectPart: (id: string | null) => void;
   interiorView: boolean;
   exploded: boolean;
+  active?: boolean;
 }
 
 const CAR_MODEL_URL = '/models/automotive/car.glb';
@@ -136,6 +137,7 @@ function CarGLBModel({
   onSelectPart,
   interiorView,
   exploded,
+  active = true,
 }: AutomotiveLabSceneProps) {
   const gltf = useGLTF(CAR_MODEL_URL, DRACO_DECODER_PATH);
   const carRootRef = useRef<THREE.Group>(null);
@@ -249,6 +251,7 @@ function CarGLBModel({
   }, [meshEntries, selectedPartId, interiorView]);
 
   useFrame((state, delta) => {
+    if (!active) return;
     const dt = Math.min(delta, 0.05);
     const inter = interactionRef.current;
 

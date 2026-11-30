@@ -13,6 +13,7 @@ import {
 import { WORLDS } from '../data/worldsData';
 import { WorldId } from '../types/worlds';
 import { useTheme } from '../context/ThemeContext';
+import CircularText from './CircularText';
 import { HndGestLogo } from './HndGestLogo';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
@@ -54,7 +55,7 @@ export function LandingScreen({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-30 flex flex-col justify-between px-4 sm:px-8 lg:px-12 py-4 sm:py-6 pointer-events-none"
+      className="fixed inset-0 z-30 flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-12 sm:pb-14 pointer-events-none"
     >
       {/* Subtle directional backdrop scrim so the center/right 3D showcase stays huge & unobstructed */}
       <div
@@ -109,7 +110,7 @@ export function LandingScreen({
       </header>
 
       {/* 2. SPACIOUS EDITORIAL HERO (LEFT) + CENTER/RIGHT 3D VISUAL SHOWCASE */}
-      <div className="relative z-10 mx-auto my-auto flex w-full max-w-7xl items-center">
+      <div className="relative z-10 mx-auto my-auto flex w-full max-w-7xl items-center justify-between gap-6">
         <motion.section
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -154,6 +155,35 @@ export function LandingScreen({
             </button>
           </div>
         </motion.section>
+
+        {/* Interactive Orbital CircularText Emblem in Hero Section (keeps center 3D showcase clear) */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.65, delay: 0.18 }}
+          className="pointer-events-auto hidden lg:flex self-end pb-2"
+        >
+          <CircularText
+            text=" EXPLORE 3D WORLD HERE •"
+            onHover="speedUp"
+            direction="clockwise"
+            spinDuration={20}
+            size={184}
+            fontSize={13}
+            draggable
+            hoverTilt={20}
+            onClick={onExploreWorlds ?? onStartMouseOnly}
+            className="glass-panel rounded-full text-cyan-100 hover:text-neon-cyan"
+            centerContent={
+              <div className="flex h-16 w-16 flex-col items-center justify-center rounded-full border border-cyan-400/35 bg-cyan-500/10 backdrop-blur-md">
+                <Compass className="h-5 w-5 text-neon-cyan" />
+                <span className="mt-1 font-mono text-[8px] tracking-[0.18em] text-white">
+                  ENTER
+                </span>
+              </div>
+            }
+          />
+        </motion.div>
       </div>
 
       {/* 3. BOTTOM INTERACTIVE LAB PREVIEW STRIP */}

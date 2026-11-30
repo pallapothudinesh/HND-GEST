@@ -1,20 +1,26 @@
-import { motion } from 'framer-motion';
+import TrueFocus from './TrueFocus';
 
 export function CreatorFooter() {
   return (
-    <motion.footer
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.25 }}
-      className="pointer-events-none fixed bottom-3 left-1/2 z-40 -translate-x-1/2"
-    >
-      <div className="flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cosmos-950/65 px-4 py-1.5 backdrop-blur-md shadow-[0_0_20px_rgba(0,240,255,0.12)]">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon-cyan shadow-[0_0_8px_#00f0ff]" />
-        <span className="font-display text-[10px] sm:text-xs font-medium tracking-[0.28em] text-cyan-100/90 neon-text-cyan whitespace-nowrap">
-          ✦ CREATED BY DINESH ✦
-        </span>
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon-cyan shadow-[0_0_8px_#00f0ff]" />
+    <footer className="pointer-events-none fixed bottom-2.5 left-1/2 z-40 -translate-x-1/2">
+      <div className="rounded-full border border-white/10 bg-[#05070c]/65 px-4 py-1 backdrop-blur-md">
+        <TrueFocus
+          sentence="CREATED BY DINESH"
+          manualMode={false}
+          focusStyle="brackets"
+          easing="smooth"
+          order="sequential"
+          blurAmount={5}
+          focusScale={1}
+          unfocusedOpacity={1}
+          borderColor="#5227FF"
+          cornerSize={16}
+          borderWidth={3}
+          animationDuration={0.5}
+          pauseBetweenAnimations={1}
+          wordClassName="font-display text-[10px] sm:text-xs font-semibold tracking-[0.2em] text-white whitespace-nowrap"
+        />
       </div>
-    </motion.footer>
+    </footer>
   );
 }
