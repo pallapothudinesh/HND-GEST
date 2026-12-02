@@ -13,36 +13,14 @@ export const WORLDS: WorldConfig[] = [
     gridColor: '#2563eb',
   },
   {
-    id: 'engineering',
-    name: 'ENGINEERING LAB',
-    shortLabel: '03 // ENGINE',
-    tagline: 'THERMODYNAMIC POWERTRAIN',
-    description:
-      'Educational 3D mechanical breakdown of a turbocharged 4-cylinder engine with live reciprocating pistons, crankshaft motion, and exploded view.',
-    accentColor: '#f59e0b',
-    secondaryColor: '#00f0ff',
-    gridColor: '#0284c7',
-  },
-  {
     id: 'jet_engine',
     name: 'JET ENGINE LAB',
-    shortLabel: '03B // TURBOFAN',
+    shortLabel: '03 // TURBOFAN',
     tagline: 'AEROSPACE PROPULSION',
     description:
       'High-bypass aerospace turbofan jet engine featuring 22 titanium fan blades, axial compressor stages, annular combustor, and axial exploded view.',
     accentColor: '#38bdf8',
     secondaryColor: '#f59e0b',
-    gridColor: '#0284c7',
-  },
-  {
-    id: 'laptop',
-    name: 'WORKSTATION LAB',
-    shortLabel: '03C // LAPTOP',
-    tagline: 'HARDWARE ARCHITECTURE',
-    description:
-      'CNC aluminum workstation laptop with internal logic board, silicon SoC, copper vapor chamber, dual cooling fans, battery pack, and 6-layer exploded view.',
-    accentColor: '#38bdf8',
-    secondaryColor: '#818cf8',
     gridColor: '#0284c7',
   },
   {
@@ -103,78 +81,6 @@ export const WORLD_PARTS: Record<Exclude<WorldId, 'universe'>, InspectablePart[]
         'Sculpted unidirectional carbon-nanotube body shell engineered for ultra-low drag coefficient and torsional rigidity.',
     },
   ],
-  engineering: [
-    {
-      id: 'engine_block',
-      name: 'Engine block',
-      category: 'STRUCTURAL CORE',
-      description:
-        'The primary cast-aluminum foundation housing the four cylinder bores, coolant jackets, and main crankshaft bearings.',
-    },
-    {
-      id: 'cylinder_head',
-      name: 'Cylinder head',
-      category: 'COMBUSTION CHAMBER',
-      description:
-        'Sits atop the engine block, sealing the cylinders and housing the camshafts, spark plugs, and intake/exhaust ports.',
-    },
-    {
-      id: 'pistons',
-      name: 'Pistons',
-      category: 'RECIPROCATING MASS',
-      description:
-        'Cylindrical components moving up and down inside the bores, transferring expanding gas pressure into mechanical force.',
-    },
-    {
-      id: 'crankshaft',
-      name: 'Crankshaft',
-      category: 'ROTATIONAL OUTPUT',
-      description:
-        'Converts the linear up-and-down motion of the pistons into smooth rotational torque to drive the transmission.',
-    },
-    {
-      id: 'connecting_rods',
-      name: 'Connecting rods',
-      category: 'KINEMATIC LINKAGE',
-      description:
-        'Forged steel links pivoting at both ends to join each piston to the offset journals of the rotating crankshaft.',
-    },
-    {
-      id: 'valves',
-      name: 'Valves',
-      category: 'GAS EXCHANGE',
-      description:
-        'Precision-timed intake and exhaust poppet valves that open to admit air-fuel mixture and expel combustion gases.',
-    },
-    {
-      id: 'intake_system',
-      name: 'Intake system',
-      category: 'AIRFLOW PLENUM',
-      description:
-        'Tuned manifold runners that distribute pressurized, cooled air evenly into each cylinder for clean combustion.',
-    },
-    {
-      id: 'cooling_components',
-      name: 'Cooling components',
-      category: 'THERMAL REGULATION',
-      description:
-        'Radiator core, fan shroud, and coolant passages that dissipate excess thermal energy to maintain optimal operating temperature.',
-    },
-    {
-      id: 'turbocharger',
-      name: 'Turbocharger',
-      category: 'FORCED INDUCTION',
-      description:
-        'Exhaust-driven turbine coupled to a compressor wheel that increases intake air density for higher thermodynamic efficiency.',
-    },
-    {
-      id: 'oil_system',
-      name: 'Oil system',
-      category: 'LUBRICATION CIRCUIT',
-      description:
-        'Lower sump pan, oil pump, and spin-on filter circulating pressurized lubricant to reduce friction across moving parts.',
-    },
-  ],
   jet_engine: [
     {
       id: 'intake_nacelle',
@@ -224,50 +130,6 @@ export const WORLD_PARTS: Record<Exclude<WorldId, 'universe'>, InspectablePart[]
       category: 'THRUST ACCELERATOR',
       description:
         'Convergent titanium exhaust shroud and central acoustic plug accelerating core gas flow smoothly.',
-    },
-  ],
-  laptop: [
-    {
-      id: 'display_lid',
-      name: 'Display Lid & 4K OLED',
-      category: 'OPTICAL ASSEMBLY',
-      description:
-        'Precision-milled aluminum display enclosure housing a laminated anti-reflective 4K OLED panel and CNC torque hinge.',
-    },
-    {
-      id: 'keyboard_deck',
-      name: 'Keyboard & Trackpad',
-      category: 'UNIBODY TOP CASE',
-      description:
-        'Anodized aluminum upper deck featuring 71 low-travel scissor switches and a force-sensing haptic glass trackpad.',
-    },
-    {
-      id: 'cooling_system',
-      name: 'Vapor Chamber & Fans',
-      category: 'THERMAL MANAGEMENT',
-      description:
-        'Copper vapor-chamber heatpipe paired with dual opposing 16-blade centrifugal blower fans for whisper-quiet heat dissipation.',
-    },
-    {
-      id: 'logic_board',
-      name: 'Logic Board & SoC',
-      category: 'COMPUTE CORE',
-      description:
-        'High-density multi-layer PCB integrating the mirrored silicon SoC package, unified memory, and NVMe flash storage.',
-    },
-    {
-      id: 'battery_pack',
-      name: 'Battery Array',
-      category: 'POWER ARCHITECTURE',
-      description:
-        'Contoured multi-cell lithium-polymer battery modules engineered to maximize chassis volume efficiency.',
-    },
-    {
-      id: 'bottom_chassis',
-      name: 'Bottom Unibody',
-      category: 'STRUCTURAL ENCLOSURE',
-      description:
-        'CNC-machined aluminum lower shell with acoustic intake vents and vibration-damping elastomer feet.',
     },
   ],
   satellite: [

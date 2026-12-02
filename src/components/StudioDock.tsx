@@ -31,8 +31,6 @@ export function StudioDock({
   const supportsExplode =
     activeWorld === 'automotive' ||
     activeWorld === 'jet_engine' ||
-    activeWorld === 'laptop' ||
-    activeWorld === 'engineering' ||
     activeWorld === 'satellite';
 
   const isGestureActive = handState.gesture !== 'NONE';

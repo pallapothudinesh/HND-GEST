@@ -94,12 +94,12 @@ export const HUD = memo(function HUD({
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30 p-3 sm:p-4">
-      <div className="pointer-events-auto mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 glass-panel rounded-2xl px-3 py-2 sm:px-4">
+      <div className="pointer-events-auto mx-auto flex max-w-7xl flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 glass-panel rounded-2xl px-3 py-1.5 sm:px-4">
         {/* LEFT: Brand + Current Exhibit Pill */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <HndGestLogo size="sm" />
-            <span className="font-display text-xs sm:text-sm font-bold tracking-[0.2em] text-white neon-text-cyan">
+            <span className="font-display text-xs sm:text-sm font-bold tracking-[0.18em] text-white neon-text-cyan whitespace-nowrap">
               HND GEST
             </span>
           </div>
@@ -109,26 +109,26 @@ export const HUD = memo(function HUD({
           <button
             data-spatial-clickable="true"
             onClick={onOpenWorldHub}
-            className="flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 font-display text-[10px] font-semibold tracking-[0.12em] text-cyan-100 transition hover:border-cyan-400/70 hover:bg-cyan-400/20"
+            className="flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 font-display text-[10px] font-semibold tracking-[0.1em] text-cyan-100 transition hover:border-cyan-400/70 hover:bg-cyan-400/20"
           >
-            <Compass className="h-3 w-3 text-neon-cyan" />
-            <span className="max-w-[140px] truncate uppercase">
+            <Compass className="h-3 w-3 text-neon-cyan shrink-0" />
+            <span className="max-w-[130px] truncate uppercase">
               {activeWorldName
                 ? activeWorldName
                 : selectedPlanetName
                 ? `PLANET: ${selectedPlanetName}`
                 : 'COSMIC UNIVERSE'}
             </span>
-            <ChevronDown className="h-3 w-3 opacity-75" />
+            <ChevronDown className="h-3 w-3 opacity-75 shrink-0" />
           </button>
         </div>
 
         {/* CENTER: Clean Studio Navigation */}
-        <nav className="flex items-center gap-1" aria-label="Studio Navigation">
+        <nav className="flex items-center gap-0.5" aria-label="Studio Navigation">
           <button
             data-spatial-clickable="true"
             onClick={onGoHome}
-            className="hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase text-slate-300 transition hover:bg-white/5 hover:text-white border border-transparent"
+            className="hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-1 font-display text-[10px] tracking-[0.12em] uppercase text-slate-300 transition hover:bg-white/5 hover:text-white border border-transparent whitespace-nowrap"
           >
             <Home className="h-3 w-3" />
             <span>Home</span>
@@ -137,7 +137,7 @@ export const HUD = memo(function HUD({
           <button
             data-spatial-clickable="true"
             onClick={() => onSelectSection('universe')}
-            className={`rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+            className={`rounded-full px-2 py-1 font-display text-[10px] tracking-[0.12em] uppercase transition whitespace-nowrap ${
               !isWorldLabActive && activeSection === 'universe'
                 ? 'bg-cyan-400/20 text-white border border-cyan-400/45'
                 : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
@@ -149,7 +149,7 @@ export const HUD = memo(function HUD({
           <button
             data-spatial-clickable="true"
             onClick={onOpenWorldHub}
-            className={`rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+            className={`rounded-full px-2 py-1 font-display text-[10px] tracking-[0.12em] uppercase transition whitespace-nowrap ${
               isWorldLabActive
                 ? 'bg-cyan-400/20 text-white border border-cyan-400/45'
                 : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
@@ -163,7 +163,7 @@ export const HUD = memo(function HUD({
               <button
                 data-spatial-clickable="true"
                 onClick={() => onSelectSection('planets')}
-                className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+                className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-1 font-display text-[10px] tracking-[0.12em] uppercase transition whitespace-nowrap ${
                   activeSection === 'planets'
                     ? 'bg-cyan-400/20 text-white border border-cyan-400/45'
                     : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
@@ -175,7 +175,7 @@ export const HUD = memo(function HUD({
               <button
                 data-spatial-clickable="true"
                 onClick={() => onSelectSection('particles')}
-                className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+                className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-1 font-display text-[10px] tracking-[0.12em] uppercase transition whitespace-nowrap ${
                   activeSection === 'particles'
                     ? 'bg-cyan-400/20 text-white border border-cyan-400/45'
                     : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
@@ -190,7 +190,7 @@ export const HUD = memo(function HUD({
           <button
             data-spatial-clickable="true"
             onClick={onToggleGuide}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+            className={`flex items-center gap-1 rounded-full px-2 py-1 font-display text-[10px] tracking-[0.12em] uppercase transition whitespace-nowrap ${
               guideVisible
                 ? 'bg-cyan-400/20 text-white border border-cyan-400/45'
                 : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
@@ -203,7 +203,7 @@ export const HUD = memo(function HUD({
           <button
             data-spatial-clickable="true"
             onClick={() => onSelectSection('about')}
-            className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[10px] tracking-[0.14em] uppercase transition ${
+            className={`flex items-center gap-1 rounded-full px-2 py-1 font-display text-[10px] tracking-[0.12em] uppercase transition whitespace-nowrap ${
               activeSection === 'about'
                 ? 'bg-cyan-400/20 text-white border border-cyan-400/45'
                 : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
@@ -215,7 +215,7 @@ export const HUD = memo(function HUD({
         </nav>
 
         {/* RIGHT: Telemetry + Theme Switcher + Quick Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <div className="hidden lg:flex items-center gap-2.5 rounded-full border border-white/10 bg-cosmos-950/40 px-2.5 py-1 font-mono text-[10px] text-slate-300">
             <span className="flex items-center gap-1">
               <Camera

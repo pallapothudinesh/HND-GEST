@@ -14,14 +14,8 @@ import { PlanetSystem } from './PlanetSystem';
 const AutomotiveLabScene = lazy(() =>
   import('./labs/AutomotiveLabScene').then((m) => ({ default: m.AutomotiveLabScene }))
 );
-const EngineLabScene = lazy(() =>
-  import('./labs/EngineLabScene').then((m) => ({ default: m.EngineLabScene }))
-);
 const JetEngineLabScene = lazy(() =>
   import('./labs/JetEngineLabScene').then((m) => ({ default: m.JetEngineLabScene }))
-);
-const LaptopLabScene = lazy(() =>
-  import('./labs/LaptopLabScene').then((m) => ({ default: m.LaptopLabScene }))
 );
 const SatelliteLabScene = lazy(() =>
   import('./labs/SatelliteLabScene').then((m) => ({ default: m.SatelliteLabScene }))
@@ -337,7 +331,7 @@ function SceneRig({
   const { resolvedTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
   const showCosmicUniverse = !isLanding && activeWorld === 'universe';
-  const sceneBg = isLight ? '#f4f6fa' : showCosmicUniverse ? '#02040a' : '#090b10';
+  const sceneBg = isLight ? '#f4f6fa' : showCosmicUniverse ? '#02040a' : '#03060d';
 
   return (
     <>
@@ -491,17 +485,6 @@ function SceneRig({
                 />
               </group>
             )}
-            {visitedWorlds.has('engineering') && (
-              <group visible={activeWorld === 'engineering'}>
-                <EngineLabScene
-                  interactionRef={interactionRef}
-                  selectedPartId={selectedPartId}
-                  onSelectPart={onSelectPart}
-                  exploded={exploded}
-                  active={!showCosmicUniverse && activeWorld === 'engineering'}
-                />
-              </group>
-            )}
             {visitedWorlds.has('jet_engine') && (
               <group visible={activeWorld === 'jet_engine'}>
                 <JetEngineLabScene
@@ -510,17 +493,6 @@ function SceneRig({
                   onSelectPart={onSelectPart}
                   exploded={exploded}
                   active={!showCosmicUniverse && activeWorld === 'jet_engine'}
-                />
-              </group>
-            )}
-            {visitedWorlds.has('laptop') && (
-              <group visible={activeWorld === 'laptop'}>
-                <LaptopLabScene
-                  interactionRef={interactionRef}
-                  selectedPartId={selectedPartId}
-                  onSelectPart={onSelectPart}
-                  exploded={exploded}
-                  active={!showCosmicUniverse && activeWorld === 'laptop'}
                 />
               </group>
             )}

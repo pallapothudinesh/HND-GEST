@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   Car,
-  Cpu,
   Orbit,
   Satellite,
   Wrench,
@@ -22,13 +21,10 @@ function getWorldIcon(id: WorldId) {
   switch (id) {
     case 'automotive':
       return Car;
-    case 'engineering':
     case 'jet_engine':
       return Wrench;
     case 'satellite':
       return Satellite;
-    case 'laptop':
-      return Cpu;
     default:
       return Orbit;
   }
@@ -115,18 +111,17 @@ export function WorldHubOverlay({
             </div>
 
             {/* Large Visual Lab Cards Grid */}
-            <div className="mt-5 grid grid-cols-1 gap-4 overflow-y-auto pr-1 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-4 overflow-y-auto pr-1 md:grid-cols-2">
               {WORLDS.map((world) => {
                 const isActive = activeWorld === world.id;
                 return (
                   <div
                     key={world.id}
                     onClick={() => onSelectWorld(world.id)}
-                    className={`group cursor-pointer flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 ${
-                      isActive
-                        ? 'border-cyan-400/70 bg-cyan-500/10 shadow-[0_0_28px_rgba(56,189,248,0.18)]'
-                        : 'border-white/10 bg-white/[0.02] hover:border-cyan-400/45 hover:bg-white/[0.04]'
-                    }`}
+                    className={`group cursor-pointer flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 ${isActive
+                      ? 'border-cyan-400/70 bg-cyan-500/10 shadow-[0_0_28px_rgba(56,189,248,0.18)]'
+                      : 'border-white/10 bg-white/[0.02] hover:border-cyan-400/45 hover:bg-white/[0.04]'
+                      }`}
                   >
                     <div>
                       <LabBlueprintPreview id={world.id} accent={world.accentColor} />
@@ -170,11 +165,10 @@ export function WorldHubOverlay({
               {/* Cosmic Universe Card */}
               <div
                 onClick={() => onSelectWorld('universe')}
-                className={`group cursor-pointer flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 ${
-                  activeWorld === 'universe'
-                    ? 'border-cyan-400/70 bg-cyan-500/10 shadow-[0_0_28px_rgba(56,189,248,0.18)]'
-                    : 'border-white/10 bg-white/[0.02] hover:border-cyan-400/45 hover:bg-white/[0.04]'
-                }`}
+                className={`group cursor-pointer flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 ${activeWorld === 'universe'
+                  ? 'border-cyan-400/70 bg-cyan-500/10 shadow-[0_0_28px_rgba(56,189,248,0.18)]'
+                  : 'border-white/10 bg-white/[0.02] hover:border-cyan-400/45 hover:bg-white/[0.04]'
+                  }`}
               >
                 <div>
                   <LabBlueprintPreview id="universe" accent="#38bdf8" />

@@ -1,9 +1,7 @@
 export type WorldId =
   | 'universe'
   | 'automotive'
-  | 'engineering'
   | 'jet_engine'
-  | 'laptop'
   | 'satellite';
 
 export interface WorldConfig {
